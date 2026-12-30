@@ -25,7 +25,7 @@ import {
   Github
 } from 'lucide-react';
 import { auth, googleProvider } from './firebase';
-import { signInWithPopup, onAuthStateChanged, signOut, User, browserPopupRedirectResolver } from 'firebase/auth';
+import { signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, User, browserPopupRedirectResolver } from 'firebase/auth';
 import { GoogleAuthProvider } from 'firebase/auth';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 import { ExportModal } from './components/ExportModal';
@@ -98,6 +98,21 @@ export default function App() {
   };
 
   useEffect(() => {
+    getRedirectResult(auth).then((result) => {
+      if (result) {
+        const credential = GoogleAuthProvider.credentialFromResult(result);
+        if (credential?.accessToken) {
+          setUser(result.user);
+          setAccessToken(credential.accessToken);
+          scan(credential.accessToken);
+          fetchInsights(credential.accessToken);
+        }
+      }
+    }).catch((err) => {
+      console.error("Redirect login error:", err);
+      setAuthError(err?.message || "Failed to complete sign in.");
+    });
+
     return onAuthStateChanged(auth, async (u) => {
       setUser(u);
       // If user signed out from Firebase, clear tokens
@@ -110,12 +125,28 @@ export default function App() {
     });
   }, []);
 
-  const login = async () => {
+  const login = async (useRedirect = false) => {
     setIsSigningIn(true);
     setAuthError(null);
     setScanError(null);
     try {
-      const result = await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
+      let result;
+      if (useRedirect) {
+        await signInWithRedirect(auth, googleProvider);
+        return;
+      } else {
+        try {
+          result = await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
+        } catch (popupErr: any) {
+          if (popupErr?.code === 'auth/popup-blocked' || popupErr?.code === 'auth/cancelled-popup-request' || popupErr?.code === 'auth/popup-closed-by-user') {
+            console.warn("Popup blocked/closed, falling back to redirect sign-in...");
+            await signInWithRedirect(auth, googleProvider);
+            return;
+          }
+          throw popupErr;
+        }
+      }
+
       const credential = GoogleAuthProvider.credentialFromResult(result);
       if (!credential || !credential.accessToken) {
         throw new Error("No Google OAuth access token received from authentication provider.");
@@ -129,7 +160,13 @@ export default function App() {
       fetchInsights(token);
     } catch (error: any) {
       console.error("Login failed:", error);
-      setAuthError(error?.message || "Failed to sign in with Google. Please try again.");
+      let msg = error?.message || "Failed to sign in with Google. Please try again.";
+      if (error?.code === 'auth/unauthorized-domain') {
+        msg = `Unauthorized Domain: Please add "${window.location.hostname}" to your Firebase Console under Authentication > Settings > Authorized Domains.`;
+      } else if (error?.code === 'auth/popup-blocked') {
+        msg = "Sign-in popup was blocked by your browser. Please use the redirect sign-in option below.";
+      }
+      setAuthError(msg);
     } finally {
       setIsSigningIn(false);
     }
@@ -354,9 +391,18 @@ export default function App() {
               <span>{isSigningIn ? 'Connecting...' : user ? 'Grant Google Drive Access' : 'Connect with Google Drive'}</span>
             </button>
 
-            <div className="flex items-center gap-1.5 text-xs text-neutral-500 pt-1">
-              <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>Secure OAuth connection. Read & delete permissions required.</span>
+            <div className="flex flex-col items-center gap-2 pt-1 w-full">
+              <div className="flex items-center gap-1.5 text-xs text-neutral-500">
+                <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>Secure OAuth connection. Read & delete permissions required.</span>
+              </div>
+              <button
+                onClick={() => login(true)}
+                disabled={isSigningIn}
+                className="text-xs text-blue-600 hover:text-blue-800 underline font-medium cursor-pointer pt-1"
+              >
+                Or sign in with page redirect (if popup is blocked)
+              </button>
             </div>
             <a
               href={REPOSITORY_URL}
