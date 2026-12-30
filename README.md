@@ -3,8 +3,8 @@
 Duplicate Cleaner for Drive is a tool for detecting and deleting duplicate files, analyzing storage usage, and exporting your Google Drive folder tree to standalone HTML or PDF.
 
 ## Official Links
-- Official GitHub Page: https://mlspyshop.github.io/Driver/
-- GitHub Repository: https://github.com/MLSpyShop/Driver
+- Official app: https://mlspyshop.github.io/DuplicateCleaner4Drive/
+- GitHub repository: https://github.com/MLSpyShop/DuplicateCleaner4Drive
 
 ## Overview
 This project helps users identify duplicate files, review storage insights, and export the structure of their Google Drive content in a clean, readable format with clickable links and embed codes.
