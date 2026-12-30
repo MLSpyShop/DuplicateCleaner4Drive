@@ -1,11 +1,19 @@
-<div align="center">
+# Duplicate Cleaner for Drive
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Duplicate Cleaner for Drive is a tool for detecting and deleting duplicate files, analyzing storage usage, and exporting your Google Drive folder tree to standalone HTML or PDF.
 
-  <h1>Built with AI Studio</h2>
+## Official Links
+- Official GitHub Page: https://mlspyshop.github.io/Driver/
+- GitHub Repository: https://github.com/MLSpyShop/Driver
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## Overview
+This project helps users identify duplicate files, review storage insights, and export the structure of their Google Drive content in a clean, readable format with clickable links and embed codes.
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Features
+- Detect and safely remove duplicate files by MD5 checksum
+- Inspect Google Drive storage quotas, file types, and largest files
+- Export selected folders or your entire Drive to standalone HTML or PDF
+- Generate copy-and-paste HTML embed codes for Google Docs, Sheets, Slides, PDFs, and media
 
-</div>
+## License
+This project is open source and available on GitHub.
