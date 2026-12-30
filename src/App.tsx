@@ -21,7 +21,8 @@ import {
   Folder,
   FolderOpen,
   ChevronRight,
-  Layers
+  Layers,
+  Github
 } from 'lucide-react';
 import { auth, googleProvider } from './firebase';
 import { signInWithPopup, onAuthStateChanged, signOut, User, browserPopupRedirectResolver } from 'firebase/auth';
@@ -38,6 +39,7 @@ import {
 } from './driveApi';
 
 const APP_LOGO_SRC = './assets/aistudio/1798607978954_704f089c.jpg';
+const REPOSITORY_URL = 'https://github.com/MLSpyShop/DuplicateCleaner4Drive';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<'duplicates' | 'insights' | 'export'>('duplicates');
@@ -356,6 +358,16 @@ export default function App() {
               <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>Secure OAuth connection. Read & delete permissions required.</span>
             </div>
+            <a
+              href={REPOSITORY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-neutral-600 hover:text-neutral-900 transition-colors"
+              aria-label="Open the Duplicate Cleaner for Drive GitHub repository for support"
+            >
+              <Github className="w-4 h-4" />
+              <span>View source &amp; get support on GitHub</span>
+            </a>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left pt-4 max-w-3xl mx-auto">
@@ -419,6 +431,16 @@ export default function App() {
             </div>
           </div>
           <div className="flex items-center gap-3">
+            <a
+              href={REPOSITORY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs text-neutral-600 hover:text-neutral-900 font-medium px-3 py-2 rounded-lg border border-neutral-200 bg-white flex items-center gap-2"
+              aria-label="Open the Duplicate Cleaner for Drive GitHub repository for support"
+            >
+              <Github className="w-4 h-4" />
+              <span>Support</span>
+            </a>
             <button 
               onClick={() => handleOpenExportModal('all', 'snippet')}
               disabled={loadingAllFiles}
